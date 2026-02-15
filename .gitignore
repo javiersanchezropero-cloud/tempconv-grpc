@@ -1,0 +1,6 @@
+# No subir googleapis
+backend/third_party/googleapis/
+
+# Basura
+**/.vscode
+**/*.log
