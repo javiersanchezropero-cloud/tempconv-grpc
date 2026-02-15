@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TempConv</title>
+  <style>
+    body { font-family: system-ui, Arial; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 16px 0; }
+    label { display:block; margin: 8px 0 4px; }
+    input { width: 100%; padding: 10px; border:1px solid #ccc; border-radius: 8px; }
+    button { margin-top: 10px; padding: 10px 14px; border:0; border-radius: 10px; cursor:pointer; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .out { margin-top: 10px; font-weight: 600; }
+    .small { color:#666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>TempConv</h1>
+  <p class="small">Frontend web simple que llama al backend (HTTP gateway).</p>
+
+  <div class="card">
+    <h2>Celsius → Fahrenheit</h2>
+    <label for="celsius">Celsius</label>
+    <input id="celsius" type="number" step="any" value="0" />
+    <button id="btnC2F">Convertir</button>
+    <div class="out" id="outC2F"></div>
+  </div>
+
+  <div class="card">
+    <h2>Fahrenheit → Celsius</h2>
+    <label for="fahrenheit">Fahrenheit</label>
+    <input id="fahrenheit" type="number" step="any" value="100" />
+    <button id="btnF2C">Convertir</button>
+    <div class="out" id="outF2C"></div>
+  </div>
+
+  <div class="card">
+    <h2>Backend</h2>
+    <div class="row">
+      <div>
+        <label for="baseUrl">Base URL</label>
+        <input id="baseUrl" type="text" value="http://localhost:8080" />
+        <div class="small">En producción será la URL pública del backend.</div>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button id="btnPing">Probar backend</button>
+        <div class="out" id="outPing"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function base() {
+    return document.getElementById('baseUrl').value.replace(/\/+$/, '');
+  }
+
+  async function c2f() {
+    const c = document.getElementById('celsius').value;
+    const url = `${base()}/v1/c2f?celsius=${encodeURIComponent(c)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    document.getElementById('outC2F').textContent = `Fahrenheit: ${data.fahrenheit}`;
+  }
+
+  async function f2c() {
+    const f = document.getElementById('fahrenheit').value;
+    const url = `${base()}/v1/f2c?fahrenheit=${encodeURIComponent(f)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    document.getElementById('outF2C').textContent = `Celsius: ${data.celsius}`;
+  }
+
+  async function ping() {
+    // hacemos una llamada real sencilla
+    const url = `${base()}/v1/c2f?celsius=0`;
+    const res = await fetch(url);
+    const ok = res.ok;
+    document.getElementById('outPing').textContent = ok ? "OK (backend responde)" : "ERROR";
+  }
+
+  document.getElementById('btnC2F').addEventListener('click', () => c2f().catch(e => alert(e)));
+  document.getElementById('btnF2C').addEventListener('click', () => f2c().catch(e => alert(e)));
+  document.getElementById('btnPing').addEventListener('click', () => ping().catch(e => alert(e)));
+</script>
+</body>
+</html>

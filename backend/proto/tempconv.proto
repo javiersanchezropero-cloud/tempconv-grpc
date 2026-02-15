@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+import "google/api/annotations.proto";
+
+package tempconv;
+
+option go_package = "tempconv-grpc/backend/proto;proto";
+
+option java_multiple_files = true;
+
+// Servicio
+service TempConv {
+  rpc C2F (C2FRequest) returns (C2FResponse) {
+    option (google.api.http) = {
+      get: "/v1/c2f"
+    };
+  }
+
+  rpc F2C (F2CRequest) returns (F2CResponse) {
+    option (google.api.http) = {
+      get: "/v1/f2c"
+    };
+  }
+}
+
+
+// Mensajes
+message C2FRequest {
+  double celsius = 1;
+}
+
+message C2FResponse {
+  double fahrenheit = 1;
+}
+
+message F2CRequest {
+  double fahrenheit = 1;
+}
+
+message F2CResponse {
+  double celsius = 1;
+}
